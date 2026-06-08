@@ -1,0 +1,151 @@
+{
+  "name": "Bot de Vagas Tech para WhatsApp v2",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 2
+            }
+          ]
+        }
+      },
+      "id": "58d6321f-5235-4fe1-8bc5-5de8d2cfc6e3",
+      "name": "A cada 2 horas",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -640,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return (async () => {\nconst staticData = $getWorkflowStaticData('global');\nstaticData.sentLinks = Array.isArray(staticData.sentLinks) ? staticData.sentLinks : [];\n\nconst env = typeof $env !== 'undefined' ? $env : {};\nconst maxJobs = Math.max(1, Number(env.MAX_JOBS_PER_RUN || 5));\nconst sent = new Set(staticData.sentLinks);\nconst seenThisRun = new Set();\nconst sourceErrors = [];\n\nconst sources = [\n  {\n    type: 'github',\n    source: 'Backend BR',\n    url: 'https://api.github.com/repos/backend-br/vagas/issues?state=open&per_page=30'\n  },\n  {\n    type: 'github',\n    source: 'Front-end BR',\n    url: 'https://api.github.com/repos/frontendbr/vagas/issues?state=open&per_page=30'\n  },\n  {\n    type: 'github',\n    source: 'DevOps Brasil',\n    url: 'https://api.github.com/repos/DevOps-Brasil/Vagas/issues?state=open&per_page=30'\n  },\n  {\n    type: 'github',\n    source: 'React Brasil',\n    url: 'https://api.github.com/repos/react-brasil/vagas/issues?state=open&per_page=20'\n  },\n  {\n    type: 'github',\n    source: 'Android Dev BR',\n    url: 'https://api.github.com/repos/androiddevbr/vagas/issues?state=open&per_page=20'\n  },\n  {\n    type: 'github',\n    source: 'Brasil PHP',\n    url: 'https://api.github.com/repos/brasil-php/vagas/issues?state=open&per_page=20'\n  },\n  {\n    type: 'rss',\n    source: 'BHjobs TI',\n    url: 'https://www.bhjobs.com.br/rss/informatica-ti-internet-telecomunicacoes/'\n  }\n];\n\nconst keywords = [\n  'desenvolvedor',\n  'developer',\n  'backend',\n  'back-end',\n  'frontend',\n  'front-end',\n  'fullstack',\n  'full stack',\n  'dados',\n  'devops',\n  'engenheiro de software',\n  'software engineer'\n];\n\nfunction normalize(value) {\n  return String(value || '')\n    .normalize('NFD')\n    .replace(/[\\u0300-\\u036f]/g, '')\n    .toLowerCase();\n}\n\nfunction decodeEntities(value) {\n  return String(value || '')\n    .replace(/<!\\[CDATA\\[([\\s\\S]*?)\\]\\]>/g, '$1')\n    .replace(/&nbsp;/g, ' ')\n    .replace(/&amp;/g, '&')\n    .replace(/&lt;/g, '<')\n    .replace(/&gt;/g, '>')\n    .replace(/&#39;/g, \"'\")\n    .replace(/&quot;/g, '\"');\n}\n\nfunction stripHtml(value) {\n  return decodeEntities(value)\n    .replace(/<[^>]*>/g, ' ')\n    .replace(/\\s+/g, ' ')\n    .trim();\n}\n\nfunction cleanTitle(title) {\n  return stripHtml(title)\n    .replace(/^\\[?issue\\]?\\s*/i, '')\n    .replace(/\\s+#\\d+\\s*$/i, '')\n    .trim();\n}\n\nfunction extractCompany(title, fallback) {\n  const text = cleanTitle(title);\n  const patterns = [\n    /\\s@\\s([^\\[\\]\\n|]+)$/i,\n    /\\s(?:na|no|em|at)\\s+([^\\[\\]\\n|]+)$/i,\n    /\\s-\\s([^\\-\\n]+)$/i\n  ];\n\n  for (const pattern of patterns) {\n    const match = text.match(pattern);\n    if (!match) continue;\n    const company = stripHtml(match[1]);\n    if (!company) continue;\n    const weak = /^(remoto|remote|hibrido|híbrido|presencial|clt|pj|junior|júnior|pleno|senior|sênior)$/i;\n    if (!weak.test(company)) return company.slice(0, 80);\n  }\n\n  return stripHtml(fallback || '') || 'Nao informada';\n}\n\nfunction getXmlTag(block, tag) {\n  const escaped = tag.replace(':', '\\\\:');\n  const regex = new RegExp(`<${escaped}[^>]*>([\\\\s\\\\S]*?)<\\\\/${escaped}>`, 'i');\n  const match = block.match(regex);\n  return match ? stripHtml(match[1]) : '';\n}\n\nfunction parseRss(xml, source) {\n  const blocks = String(xml || '').match(/<item\\b[\\s\\S]*?<\\/item>/gi) || [];\n\n  return blocks.map((block) => {\n    const title = cleanTitle(getXmlTag(block, 'title'));\n    const link = stripHtml(getXmlTag(block, 'link') || (block.match(/rdf:about=\"([^\"]+)\"/i) || [])[1] || '');\n    const description = stripHtml(getXmlTag(block, 'description'));\n\n    return {\n      title,\n      link,\n      key: link || title,\n      company: extractCompany(title, ''),\n      description,\n      source: source.source,\n      date: getXmlTag(block, 'pubDate') || getXmlTag(block, 'dc:date') || null\n    };\n  });\n}\n\nfunction parseGithubIssues(data, source) {\n  if (!Array.isArray(data)) return [];\n\n  return data\n    .filter((issue) => !issue.pull_request)\n    .map((issue) => {\n      const title = cleanTitle(issue.title || '');\n      const labels = Array.isArray(issue.labels) ? issue.labels.map((label) => label.name).join(', ') : '';\n\n      return {\n        title,\n        link: issue.html_url || '',\n        key: issue.html_url || String(issue.id || title),\n        company: extractCompany(title, labels),\n        description: stripHtml(issue.body || labels),\n        source: source.source,\n        date: issue.created_at || issue.updated_at || null\n      };\n    });\n}\n\nasync function fetchSource(source) {\n  const headers = {\n    'User-Agent': 'bot-vagas-n8n/1.0',\n    Accept: source.type === 'github' ? 'application/vnd.github+json' : 'application/rss+xml, application/xml, text/xml, */*'\n  };\n\n  const response = await fetch(source.url, { headers });\n  const body = await response.text();\n\n  if (!response.ok) {\n    throw new Error(`HTTP ${response.status}: ${body.slice(0, 160)}`);\n  }\n\n  if (source.type === 'github') {\n    return parseGithubIssues(JSON.parse(body), source);\n  }\n\n  return parseRss(body, source);\n}\n\nfunction matchesKeywords(job) {\n  const haystack = normalize(`${job.title} ${job.description}`);\n  return keywords.some((keyword) => haystack.includes(normalize(keyword)));\n}\n\nfunction messageLine(job, index) {\n  return [\n    `${index + 1}. 💼 *${job.title}*`,\n    `🏢 Empresa: ${job.company}`,\n    `📌 Fonte: ${job.source}`,\n    `🔗 ${job.link}`\n  ].join('\\n');\n}\n\nconst allJobs = [];\n\nfor (const source of sources) {\n  try {\n    const jobs = await fetchSource(source);\n    allJobs.push(...jobs);\n  } catch (error) {\n    sourceErrors.push(`${source.source}: ${error.message}`);\n  }\n}\n\nconst jobs = [];\n\nfor (const job of allJobs) {\n  if (!job.title || !job.key) continue;\n  if (seenThisRun.has(job.key) || sent.has(job.key)) continue;\n  if (!matchesKeywords(job)) continue;\n\n  seenThisRun.add(job.key);\n  jobs.push({\n    ...job,\n    title: job.title.slice(0, 180),\n    company: job.company.slice(0, 80)\n  });\n\n  if (jobs.length >= maxJobs) break;\n}\n\nif (jobs.length === 0) {\n  return [\n    {\n      json: {\n        skipSend: true,\n        message: 'Nenhuma vaga nova encontrada agora.',\n        sourceErrors\n      }\n    }\n  ];\n}\n\nstaticData.sentLinks = [...jobs.map((job) => job.key), ...staticData.sentLinks]\n  .filter(Boolean)\n  .slice(0, 1000);\n\nconst lines = [\n  '🚀 *Novas vagas tech*',\n  '',\n  `Encontrei ${jobs.length} vaga(s) nova(s) nos feeds e APIs publicas:`,\n  '',\n  ...jobs.map(messageLine).flatMap((line) => [line, '']),\n  'Para reduzir spam, eu envio no maximo uma mensagem por execucao.'\n];\n\nreturn [\n  {\n    json: {\n      skipSend: false,\n      message: lines.join('\\n').trim(),\n      links: jobs.map((job) => job.key),\n      jobs,\n      sourceErrors\n    }\n  }\n];\n})();"
+      },
+      "id": "20c0c7e2-7bd7-4ec3-b567-e7b7b4b43cd2",
+      "name": "Buscar, filtrar e formatar vagas",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -380,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "5af5df59-cc7e-4c78-9277-174b6ab6dd7d",
+              "leftValue": "={{ $json.skipSend }}",
+              "rightValue": false,
+              "operator": {
+                "type": "boolean",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "d116dd6f-a156-4d22-bd30-282fd727a1a5",
+      "name": "Tem vagas novas?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        -120,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.EVOLUTION_API_BASE_URL || 'http://evolution-api:8080').replace(/\\/$/, '') + '/message/sendText/' + ($env.EVOLUTION_INSTANCE_NAME || 'bot-vagas') }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "apikey",
+              "value": "={{ $env.EVOLUTION_API_KEY }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { number: $env.WHATSAPP_GROUP_ID, text: $json.message, delay: 1200, linkPreview: true } }}",
+        "options": {}
+      },
+      "id": "cc4b587f-cbea-40f9-adf8-c5560b5c739ef",
+      "name": "Enviar no grupo WhatsApp",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        160,
+        0
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "A cada 2 horas": {
+      "main": [
+        [
+          {
+            "node": "Buscar, filtrar e formatar vagas",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Buscar, filtrar e formatar vagas": {
+      "main": [
+        [
+          {
+            "node": "Tem vagas novas?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem vagas novas?": {
+      "main": [
+        [
+          {
+            "node": "Enviar no grupo WhatsApp",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Sao_Paulo"
+  },
+  "versionId": "5f6142b3-b66f-4ed0-856b-b56a169b928f",
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "id": "bot-vagas-tech-whatsapp-v2",
+  "tags": []
+}
