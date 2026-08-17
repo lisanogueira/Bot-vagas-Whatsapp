@@ -1,5 +1,58 @@
+# Dependencies and build output
+node_modules/
+dist/
+build/
+coverage/
+.npm/
+.pnpm-store/
+
+# Python local environments/cache
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Environment variables and secrets
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.csr
+*.cert
+
+# WhatsApp authentication/session data
+.wwebjs_auth/
+.wwebjs_cache/
+auth_info_baileys/
+baileys_auth_info/
+session/
+sessions/
+creds.json
+store.json
+qr*.png
+qr*.jpg
+qr*.jpeg
+
+# Local databases, exports, and logs
+*.db
+*.sqlite
+*.sqlite3
+logs/
 *.log
+data/
+exports/
+downloads/
+tmp/
+temp/
+output/
+
+# OS/editor noise
 .DS_Store
 Thumbs.db
-
+.vscode/
+.idea/
+.playwright-cli/

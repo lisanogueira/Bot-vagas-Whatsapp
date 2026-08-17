@@ -1,0 +1,7 @@
+{
+  "daysBack": 30,
+  "maxJobsPerMessage": 8,
+  "maxPerSource": 30,
+  "minScore": 2,
+  "scanIntervalMinutes": 60
+}

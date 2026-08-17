@@ -1,0 +1,30 @@
+{
+  "name": "jobzap",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Interface local para buscar vagas de entrada e enviar novidades para grupos do WhatsApp.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "install:browser": "puppeteer browsers install chrome",
+    "check": "node --check src/server.js && node --check src/whatsappClient.js && node --check src/jobScanner.js && node --check src/storage.js && node --check public/app.js && node --check scripts/security-check.js",
+    "security:check": "node scripts/security-check.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "express": "^4.19.2",
+    "qrcode": "^1.5.4",
+    "rss-parser": "^3.13.0",
+    "socket.io": "^4.7.5",
+    "whatsapp-web.js": "^1.26.0"
+  },
+  "overrides": {
+    "whatsapp-web.js": {
+      "puppeteer": "25.7.0"
+    }
+  }
+}

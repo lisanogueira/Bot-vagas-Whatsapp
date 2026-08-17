@@ -1,0 +1,116 @@
+[
+  {
+    "id": "remotive-junior",
+    "name": "Remotive - Junior",
+    "type": "remotive",
+    "endpoint": "https://remotive.com/api/remote-jobs?search=junior",
+    "homepage": "https://remotive.com/remote-jobs",
+    "enabled": true
+  },
+  {
+    "id": "remotive-intern",
+    "name": "Remotive - Estagio/Intern",
+    "type": "remotive",
+    "endpoint": "https://remotive.com/api/remote-jobs?search=intern",
+    "homepage": "https://remotive.com/remote-jobs",
+    "enabled": true
+  },
+  {
+    "id": "remoteok",
+    "name": "Remote OK",
+    "type": "remoteok",
+    "endpoint": "https://remoteok.com/api",
+    "homepage": "https://remoteok.com/",
+    "enabled": true
+  },
+  {
+    "id": "arbeitnow",
+    "name": "Arbeitnow",
+    "type": "arbeitnow",
+    "endpoint": "https://www.arbeitnow.com/api/job-board-api",
+    "homepage": "https://www.arbeitnow.com/",
+    "enabled": true
+  },
+  {
+    "id": "gupy",
+    "name": "Gupy - Brasil",
+    "type": "gupy",
+    "endpoint": "https://api.gupy.io/api/v1/jobs",
+    "homepage": "https://portal.gupy.io/",
+    "enabled": true,
+    "defaultSelected": false,
+    "note": "Requer GUPY_API_TOKEN no .env"
+  },
+  {
+    "id": "themuse-engineering",
+    "name": "The Muse - Tech",
+    "type": "themuse",
+    "endpoint": "https://www.themuse.com/api/public/jobs?page=1&descending=true&category=Software%20Engineering",
+    "homepage": "https://www.themuse.com/search/jobs",
+    "enabled": true
+  },
+  {
+    "id": "themuse-data",
+    "name": "The Muse - Dados",
+    "type": "themuse",
+    "endpoint": "https://www.themuse.com/api/public/jobs?page=1&descending=true&category=Data%20and%20Analytics",
+    "homepage": "https://www.themuse.com/search/jobs",
+    "enabled": true
+  },
+  {
+    "id": "themuse-support",
+    "name": "The Muse - Suporte",
+    "type": "themuse",
+    "endpoint": "https://www.themuse.com/api/public/jobs?page=1&descending=true&category=Customer%20Service",
+    "homepage": "https://www.themuse.com/search/jobs",
+    "enabled": true
+  },
+  {
+    "id": "wwr-programming",
+    "name": "We Work Remotely - Programacao",
+    "type": "rss",
+    "endpoint": "https://weworkremotely.com/categories/remote-programming-jobs.rss",
+    "homepage": "https://weworkremotely.com/",
+    "enabled": true
+  },
+  {
+    "id": "wwr-support",
+    "name": "We Work Remotely - Suporte",
+    "type": "rss",
+    "endpoint": "https://weworkremotely.com/categories/remote-customer-support-jobs.rss",
+    "homepage": "https://weworkremotely.com/",
+    "enabled": true
+  },
+  {
+    "id": "wwr-marketing",
+    "name": "We Work Remotely - Marketing",
+    "type": "rss",
+    "endpoint": "https://weworkremotely.com/categories/remote-sales-and-marketing-jobs.rss",
+    "homepage": "https://weworkremotely.com/",
+    "enabled": true
+  },
+  {
+    "id": "tryremotely",
+    "name": "Remotely",
+    "type": "rss",
+    "endpoint": "https://tryremotely.com/feeds/remote-jobs.rss",
+    "homepage": "https://tryremotely.com/",
+    "enabled": true
+  },
+  {
+    "id": "real-work-from-anywhere",
+    "name": "Real Work From Anywhere",
+    "type": "rss",
+    "endpoint": "https://www.realworkfromanywhere.com/rss.xml",
+    "homepage": "https://www.realworkfromanywhere.com/",
+    "enabled": true
+  },
+  {
+    "id": "himalayas",
+    "name": "Himalayas",
+    "type": "rss",
+    "endpoint": "https://himalayas.app/jobs/rss",
+    "homepage": "https://himalayas.app/jobs",
+    "enabled": true
+  }
+]

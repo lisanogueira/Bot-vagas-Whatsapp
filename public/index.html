@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>JobZap</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <img class="brand-logo" src="/assets/jobzap-logo.png" alt="JobZap" />
+        </div>
+
+        <div class="status-card">
+          <span class="status-dot" id="statusDot"></span>
+          <div>
+            <strong id="statusText">Desconectado</strong>
+            <span id="statusDetail">Aguardando conexao</span>
+          </div>
+        </div>
+
+        <nav class="nav-list" aria-label="Navegacao">
+          <a href="#whatsapp"><i data-lucide="message-circle"></i><span>WhatsApp</span></a>
+          <a href="#fontes"><i data-lucide="radar"></i><span>Fontes</span></a>
+          <a href="#vagas"><i data-lucide="briefcase-business"></i><span>Vagas</span></a>
+          <a href="#mensagem"><i data-lucide="send"></i><span>Mensagem</span></a>
+        </nav>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Painel operacional</p>
+            <h1>Envio de vagas para iniciantes</h1>
+          </div>
+          <div class="topbar-actions">
+            <button class="ghost-button" id="securityButton" type="button" title="Atualizar status">
+              <i data-lucide="shield-check"></i>
+              <span id="sentStats">0 envios</span>
+            </button>
+          </div>
+        </header>
+
+        <section class="grid">
+          <section class="panel" id="whatsapp">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Conexao</p>
+                <h2>WhatsApp</h2>
+              </div>
+              <div class="button-row">
+                <button class="primary-button" id="connectButton" type="button" title="Conectar WhatsApp">
+                  <i data-lucide="qr-code"></i>
+                  <span>Conectar</span>
+                </button>
+                <button class="ghost-button" id="logoutButton" type="button" title="Sair da conta conectada">
+                  <i data-lucide="log-out"></i>
+                  <span>Sair</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="qr-area" id="qrArea">
+              <div class="qr-placeholder">
+                <i data-lucide="smartphone"></i>
+                <span>QR indisponivel</span>
+              </div>
+            </div>
+
+            <div class="section-header">
+              <h3>Grupos</h3>
+              <button class="ghost-button compact" id="refreshGroupsButton" type="button" title="Atualizar grupos">
+                <i data-lucide="refresh-cw"></i>
+                <span>Atualizar</span>
+              </button>
+            </div>
+            <div class="group-picker">
+              <button class="ghost-button group-toggle" id="toggleGroupsButton" type="button" title="Escolher grupo">
+                <i data-lucide="chevron-down"></i>
+                <span id="activeGroupLabel">Escolher grupo</span>
+              </button>
+              <button class="primary-button compact" id="addGroupButton" type="button" title="Adicionar grupo">
+                <i data-lucide="plus"></i>
+                <span>Adicionar</span>
+              </button>
+            </div>
+            <div class="group-dropdown" id="groupsList"></div>
+            <div class="selected-groups" id="selectedGroupsList"></div>
+          </section>
+
+          <section class="panel" id="fontes">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Varredura</p>
+                <h2>Fontes e filtros</h2>
+              </div>
+              <button class="primary-button" id="scanButton" type="button" title="Buscar vagas">
+                <i data-lucide="search"></i>
+                <span>Buscar</span>
+              </button>
+            </div>
+
+            <div class="controls-grid">
+              <label>
+                <span>Dias recentes</span>
+                <input id="daysBackInput" type="number" min="1" max="120" value="30" />
+              </label>
+              <label>
+                <span>Vagas por mensagem</span>
+                <input id="maxJobsInput" type="number" min="1" max="25" value="8" />
+              </label>
+              <label>
+                <span>Score minimo</span>
+                <input id="minScoreInput" type="number" min="-10" max="20" value="2" />
+              </label>
+              <label>
+                <span>Auto envio</span>
+                <select id="autoEnabledInput">
+                  <option value="false">Desligado</option>
+                  <option value="true">Ligado</option>
+                </select>
+              </label>
+              <label>
+                <span>Intervalo min.</span>
+                <input id="scanIntervalInput" type="number" min="10" max="1440" value="60" />
+              </label>
+              <label class="wide">
+                <span>Palavras extras</span>
+                <input id="keywordsInput" type="text" placeholder="ex: suporte junior, qa trainee" />
+              </label>
+              <label>
+                <span>Pais</span>
+                <input id="countryInput" type="text" placeholder="Brasil" />
+              </label>
+              <label>
+                <span>Estado/UF</span>
+                <input id="stateInput" type="text" placeholder="RJ, SP, Minas Gerais" />
+              </label>
+              <label>
+                <span>Cidade</span>
+                <input id="cityInput" type="text" placeholder="Rio de Janeiro" />
+              </label>
+              <label>
+                <span>Modalidade</span>
+                <select id="workModeInput">
+                  <option value="">Todas</option>
+                  <option value="remote">Remoto</option>
+                  <option value="hybrid">Hibrido</option>
+                  <option value="onsite">Presencial</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="section-header">
+              <h3>Busca manual</h3>
+            </div>
+            <div class="manual-links" id="manualLinksList"></div>
+
+            <div class="section-header">
+              <h3>Canais</h3>
+              <button class="ghost-button compact" id="selectAllSourcesButton" type="button" title="Selecionar canais">
+                <i data-lucide="list-checks"></i>
+                <span>Todos</span>
+              </button>
+            </div>
+            <div class="source-grid" id="sourcesList"></div>
+          </section>
+
+          <section class="panel wide-panel" id="vagas">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">Resultado</p>
+                <h2>Vagas encontradas</h2>
+              </div>
+              <div class="button-row">
+                <button class="ghost-button" id="previewButton" type="button" title="Gerar previa">
+                  <i data-lucide="file-text"></i>
+                  <span>Previa</span>
+                </button>
+                <button class="primary-button" id="sendButton" type="button" title="Enviar para grupos">
+                  <i data-lucide="send"></i>
+                  <span>Enviar</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="metric-row">
+              <div>
+                <strong id="jobsCount">0</strong>
+                <span>vagas</span>
+              </div>
+              <div>
+                <strong id="newCount">0</strong>
+                <span>novas</span>
+              </div>
+              <div>
+                <strong id="sourcesCount">0</strong>
+                <span>fontes</span>
+              </div>
+              <div>
+                <strong id="lastScan">--</strong>
+                <span>ultima busca</span>
+              </div>
+            </div>
+
+            <div class="jobs-list" id="jobsList"></div>
+          </section>
+
+          <section class="panel message-panel" id="mensagem">
+            <div class="panel-header">
+              <div>
+                <p class="eyebrow">WhatsApp</p>
+                <h2>Mensagem</h2>
+              </div>
+              <button class="ghost-button compact" id="copyButton" type="button" title="Copiar previa">
+                <i data-lucide="copy"></i>
+                <span>Copiar</span>
+              </button>
+            </div>
+            <textarea id="messagePreview" spellcheck="false"></textarea>
+            <div class="activity-log" id="activityLog"></div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <script src="/app.js"></script>
+  </body>
+</html>
