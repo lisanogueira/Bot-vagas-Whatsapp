@@ -14,6 +14,8 @@ Abra `http://localhost:3000`, clique em `Conectar`, leia o QR Code com o WhatsAp
 
 Se a porta `3000` ja estiver ocupada, o app tenta automaticamente as proximas portas e mostra a URL no terminal.
 
+Por seguranca, o servidor escuta apenas em `127.0.0.1` por padrao. Assim, cada pessoa roda o JobZap no proprio computador e acessa pelo navegador local, sem expor o painel para outras pessoas da rede.
+
 ## Fluxo
 
 1. Conecte o WhatsApp.
@@ -54,7 +56,7 @@ A varredura pontua vagas por palavras como `junior`, `júnior`, `estagio`, `trai
 
 Use o campo `Palavras extras` na interface para ajustar a busca do seu publico.
 
-## Segurança para publicar
+## Segurança para compartilhar
 
 Arquivos locais sensiveis ficam fora do git:
 
@@ -72,6 +74,10 @@ git status --short --ignored
 ```
 
 Nunca publique dados de grupos, telefones, mensagens, sessoes do WhatsApp ou variaveis reais de ambiente. Se precisar mostrar configuracao, use `.env.example`.
+
+Para compartilhar o projeto com outras pessoas, deixe que cada uma clone o repositorio, rode `npm install` e conecte o proprio WhatsApp pelo QR Code local. Nao envie sua pasta de sessao, `data/`, `.env`, logs ou qualquer arquivo gerado depois de rodar o app.
+
+Evite configurar `HOST=0.0.0.0`. Isso expõe o painel na rede local; como as rotas do app controlam conexao, grupos e envio de mensagens do WhatsApp, use esse modo apenas atras de autenticacao, VPN ou outro controle de acesso.
 
 ## Observacoes
 

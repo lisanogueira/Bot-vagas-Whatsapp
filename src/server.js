@@ -14,6 +14,7 @@ const storage = require('./storage');
 const whatsapp = require('./whatsappClient');
 
 const START_PORT = Number(process.env.PORT || 3000);
+const HOST = process.env.HOST || '127.0.0.1';
 const PUBLIC_DIR = path.resolve(__dirname, '..', 'public');
 const app = express();
 const server = http.createServer(app);
@@ -281,12 +282,13 @@ function listen(port, attemptsLeft = 10) {
     server.off('error', onError);
     const address = server.address();
     const activePort = typeof address === 'object' && address ? address.port : port;
-    console.log(`JobZap em http://localhost:${activePort}`);
+    const hostLabel = HOST === '127.0.0.1' ? 'localhost' : HOST;
+    console.log(`JobZap em http://${hostLabel}:${activePort}`);
   };
 
   server.once('error', onError);
   server.once('listening', onListening);
-  server.listen(port);
+  server.listen(port, HOST);
 }
 
 scheduleAutoSend();
